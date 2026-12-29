@@ -27,12 +27,39 @@ if (toggle && nav) {
 }
 
 const form = document.querySelector("#contact-form");
+const note = document.querySelector("#form-note");
 const submit = form?.querySelector('button[type="submit"]');
 
-if (form && submit) {
-  form.addEventListener("submit", () => {
+if (form && note && submit) {
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
     if (!form.reportValidity()) return;
+
+    const data = Object.fromEntries(new FormData(form).entries());
+    if (data.website) return;
+    delete data.website;
+
     submit.disabled = true;
     submit.textContent = "Sending your enquiry…";
+    note.textContent = "Submitting securely. Please keep this page open.";
+
+    try {
+      const response = await fetch("https://ibcceyycauuguzbrcamk.supabase.co/functions/v1/submit-kuznets-inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, website: "" })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) throw new Error(result.error || "Submission failed.");
+      form.reset();
+      note.textContent = "Thank you. Your enquiry has been received successfully. We’ll be in touch by email.";
+      note.style.color = "#c8f169";
+    } catch (error) {
+      note.textContent = error.message || "Could not send your enquiry. Please email fleyteam52@gmail.com directly.";
+      note.style.color = "#ff9ba2";
+    } finally {
+      submit.disabled = false;
+      submit.innerHTML = 'Send your project enquiry <b>↗</b>';
+    }
   });
 }
