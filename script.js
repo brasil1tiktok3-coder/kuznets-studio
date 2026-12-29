@@ -1,30 +1,78 @@
-const toggle=document.querySelector(".menu-toggle");
-const nav=document.querySelector(".nav");
-toggle.addEventListener("click",()=>{const open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open));});
-nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");toggle.setAttribute("aria-expanded","false");}));
-const form=document.querySelector("#contact-form");
-const note=document.querySelector("#form-note");
-const submit=form.querySelector('button[type="submit"]');
-form.addEventListener("submit",async e=>{
- e.preventDefault();
- if(!form.reportValidity()) return;
- submit.disabled=true;
- submit.textContent="Sending enquiry…";
- note.textContent="Please wait while your enquiry is sent securely.";
- try{
-  const response=await fetch("https://formsubmit.co/ajax/fleyteam52@gmail.com",{
-   method:"POST",
-   headers:{"Content-Type":"application/json","Accept":"application/json"},
-   body:JSON.stringify(Object.fromEntries(new FormData(form)))
+const toggle = document.querySelector(".menu-toggle");
+const nav = document.querySelector(".nav");
+
+if (toggle && nav) {
+  toggle.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", String(open));
   });
-  const result=await response.json();
-  if(!response.ok||result.success!== "true" && result.success!==true) throw new Error(result.message||"Submission failed");
-  form.reset();
-  note.textContent="Thank you. Your enquiry has been sent. We’ll be in touch soon.";
-  submit.textContent="Enquiry sent ✓";
- }catch(error){
-  note.textContent="We couldn’t send your enquiry automatically. Please email fleyteam52@gmail.com directly.";
-  submit.disabled=false;
-  submit.textContent="Try again ↗";
- }
-});
+
+  nav.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      nav.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && nav.classList.contains("open")) {
+      nav.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.focus();
+    }
+  });
+}
+
+const form = document.querySelector("#contact-form");
+const note = document.querySelector("#form-note");
+const submit = form?.querySelector('button[type="submit"]');
+
+function openEmailDraft(formData) {
+  const fields = [
+    ["Name", formData.get("name")],
+    ["Email", formData.get("email")],
+    ["Business / project", formData.get("project")],
+    ["Estimated budget", formData.get("budget")],
+    ["Message", formData.get("message")]
+  ];
+  const body = fields.map(([label, value]) => `${label}:\n${value || "Not provided"}`).join("\n\n");
+  const subject = "New KUZNETS project enquiry";
+  window.location.href = `mailto:fleyteam52@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+if (form && note && submit) {
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const formData = new FormData(form);
+    if (formData.get("_honey")) return;
+
+    submit.disabled = true;
+    submit.textContent = "Sending enquiry…";
+    note.textContent = "Trying secure delivery. If it is unavailable, your email app will open.";
+
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/fleyteam52@gmail.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(Object.fromEntries(formData)),
+        signal: AbortSignal.timeout(12000)
+      });
+      const result = await response.json();
+      if (!response.ok || !(result.success === true || result.success === "true")) {
+        throw new Error(result.message || "Automatic delivery unavailable");
+      }
+
+      form.reset();
+      note.textContent = "Your enquiry was accepted for delivery. Thank you — we’ll be in touch.";
+      submit.textContent = "Enquiry sent ✓";
+      submit.disabled = false;
+    } catch (error) {
+      note.textContent = "Opening your email app with the enquiry prepared. Press Send there to complete delivery.";
+      submit.textContent = "Open email draft ↗";
+      submit.disabled = false;
+      openEmailDraft(formData);
+    }
+  });
+}
