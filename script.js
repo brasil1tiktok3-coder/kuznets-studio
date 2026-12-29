@@ -74,3 +74,27 @@ if (form && note && submit) {
     }
   });
 }
+
+// Reveal content gently as it enters the viewport.
+const motionTargets = document.querySelectorAll(
+  ".section-label, .intro-grid, .services-heading, .service-card, .scope-note, .work-heading, .work-card, .process-heading, .step, .faq-grid, .faq-list details, .investment-heading, .package-card, .fit-heading, .fit-card, .fit-bottom, .project-start-heading, .starter-card, .starter-note, .contact-grid"
+);
+
+if (motionTargets.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+  motionTargets.forEach((element, index) => {
+    element.classList.add("motion-item");
+    if (element.matches(".service-card, .package-card, .fit-card, .starter-card, .step, .faq-list details")) {
+      element.style.transitionDelay = `${(index % 4) * 70}ms`;
+    }
+  });
+
+  const motionObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+
+  motionTargets.forEach(element => motionObserver.observe(element));
+}
