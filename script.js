@@ -35,9 +35,21 @@ if (form && note && submit) {
     event.preventDefault();
     if (!form.reportValidity()) return;
 
-    const data = Object.fromEntries(new FormData(form).entries());
-    if (data.website) return;
-    delete data.website;
+    const data = new FormData(form);
+    if (String(data.get("website") || "").trim()) return;
+    data.delete("website");
+
+    const files = data.getAll("attachments").filter(file => file instanceof File && file.size > 0);
+    if (files.length > 5) {
+      note.textContent = "Please attach no more than 5 files.";
+      note.style.color = "#ff9ba2";
+      return;
+    }
+    if (files.some(file => file.size > 10 * 1024 * 1024)) {
+      note.textContent = "Each file must be 10 MB or smaller.";
+      note.style.color = "#ff9ba2";
+      return;
+    }
 
     submit.disabled = true;
     submit.textContent = "Sending your enquiry…";
@@ -46,13 +58,12 @@ if (form && note && submit) {
     try {
       const response = await fetch("https://ibcceyycauuguzbrcamk.supabase.co/functions/v1/submit-kuznets-inquiry", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, website: "" })
+        body: data
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) throw new Error(result.error || "Submission failed.");
       form.reset();
-      note.textContent = "Thank you. Your enquiry has been received successfully. We’ll be in touch by email.";
+      note.textContent = "Thank you. Your enquiry and files have been received securely. We’ll be in touch by email.";
       note.style.color = "#c8f169";
     } catch (error) {
       note.textContent = error.message || "Could not send your enquiry. Please email fleyteam52@gmail.com directly.";
