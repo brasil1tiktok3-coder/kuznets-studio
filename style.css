@@ -79,3 +79,21 @@
 .case-details span{font-size:8px;padding:6px 8px;border:1px solid #344258;border-radius:3px}
 @media(max-width:900px){.project-start-heading{gap:7%}.starter-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.project-start-section{padding:78px 0 82px}.project-start-heading{grid-template-columns:1fr;gap:25px;padding-top:34px}.project-start-heading h2{font-size:clamp(42px,11vw,57px)}.project-start-heading>p{font-size:12px}.starter-grid{grid-template-columns:1fr;gap:10px}.starter-card{min-height:0;padding:21px 19px}.starter-card h3{margin:20px 0 9px}.starter-note{align-items:flex-start;flex-direction:column;gap:13px;padding:18px}}
+
+
+/* Refined motion system: smooth interactions and subtle scroll reveals */
+html{scroll-behavior:smooth}
+:where(a,button,.service-card,.fit-card,.starter-card,.package-card,.work-visual,.step,.faq-list details,.contact-form input,.contact-form select,.contact-form textarea){transition:color .28s ease,background-color .28s ease,border-color .28s ease,box-shadow .35s ease,transform .35s cubic-bezier(.2,.7,.2,1),opacity .35s ease}
+.button-lime{transition:background-color .28s ease,transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease}
+.button-lime:hover{box-shadow:0 10px 28px #c8ff4d22}
+.nav>a:not(.nav-button),.text-link,.arrow-link,.package-link,.case-link,.footer>a{transition:color .25s ease,opacity .25s ease,transform .3s ease}
+.nav>a:not(.nav-button):hover,.text-link:hover,.arrow-link:hover,.package-link:hover,.case-link:hover,.footer>a:hover{transform:translateY(-2px)}
+.service-card:hover,.fit-card:hover,.starter-card:hover,.package-card:hover{transform:translateY(-5px);border-color:#62734c;box-shadow:0 18px 38px #00000024}
+.work-visual{transition:transform .55s cubic-bezier(.2,.7,.2,1),box-shadow .55s ease}
+.work-card:hover .work-visual{transform:translateY(-5px);box-shadow:0 22px 45px #00000030}
+.contact-form input:hover,.contact-form select:hover,.contact-form textarea:hover{border-color:#aab7a2}
+.site-header{transition:background-color .3s ease,border-color .3s ease}
+.nav{transition:opacity .25s ease,transform .25s ease}
+.motion-item{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.motion-item.is-visible{opacity:1;transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto} :where(a,button,.service-card,.fit-card,.starter-card,.package-card,.work-visual,.step,.faq-list details,.contact-form input,.contact-form select,.contact-form textarea),.motion-item{transition:none!important;transform:none!important;animation:none!important}.motion-item{opacity:1!important}}
