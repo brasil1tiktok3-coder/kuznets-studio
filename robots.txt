@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+
 Sitemap: https://brasil1tiktok3-coder.github.io/kuznets-studio/sitemap.xml
