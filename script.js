@@ -39,43 +39,34 @@ function openEmailDraft(formData) {
     ["Approximate budget", formData.get("budget")],
     ["Project details", formData.get("message")]
   ];
-  const body = fields.map(([label, value]) => `${label}:\n${value || "Not provided"}`).join("\n\n");
+
+  const body = fields
+    .map(([label, value]) => `${label}:\n${String(value || "Not provided").trim()}`)
+    .join("\n\n");
+
   const subject = "New KUZNETS website project enquiry";
-  window.location.href = `mailto:fleyteam52@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const mailto = `mailto:fleyteam52@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+  window.location.href = mailto;
 }
 
 if (form && note && submit) {
-  form.addEventListener("submit", async event => {
+  form.addEventListener("submit", event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
 
     const formData = new FormData(form);
     if (formData.get("_honey")) return;
 
+    note.textContent = "Your email app should open with the project details filled in. Review the message and press Send to complete your enquiry.";
+    submit.textContent = "Opening your email app…";
     submit.disabled = true;
-    submit.textContent = "Sending brief…";
-    note.textContent = "Sending your project brief. If automatic delivery is unavailable, your email app will open.";
 
-    try {
-      const response = await fetch("https://formsubmit.co/ajax/fleyteam52@gmail.com", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(Object.fromEntries(formData)),
-        signal: AbortSignal.timeout(12000)
-      });
-      const result = await response.json();
-      if (!response.ok || !(result.success === true || result.success === "true")) {
-        throw new Error(result.message || "Automatic delivery unavailable");
-      }
-      form.reset();
-      note.textContent = "Your project brief was accepted for delivery. Thank you — we’ll review it and reply by email.";
-      submit.textContent = "Brief sent ✓";
-      submit.disabled = false;
-    } catch (error) {
-      note.textContent = "Opening your email app with the brief prepared. Press Send there to complete delivery.";
+    openEmailDraft(formData);
+
+    window.setTimeout(() => {
       submit.textContent = "Open email draft ↗";
       submit.disabled = false;
-      openEmailDraft(formData);
-    }
+    }, 1800);
   });
 }
