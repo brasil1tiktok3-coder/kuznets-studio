@@ -97,3 +97,35 @@ html{scroll-behavior:smooth}
 .motion-item{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .motion-item.is-visible{opacity:1;transform:translateY(0)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto} :where(a,button,.service-card,.fit-card,.starter-card,.package-card,.work-visual,.step,.faq-list details,.contact-form input,.contact-form select,.contact-form textarea),.motion-item{transition:none!important;transform:none!important;animation:none!important}.motion-item{opacity:1!important}}
+
+
+/* Project enquiry — editorial, welcoming brief */
+.brief-form{display:block;padding:0!important;background:#f3f5ef!important;border:1px solid #dfe4db;box-shadow:0 24px 70px #080e1b30}
+.brief-heading{padding:31px 32px 27px;background:#e8ede5;border-bottom:1px solid #d6ddd2}
+.brief-kicker{display:block;font:9px Consolas,monospace;letter-spacing:1.3px;color:#71865c;margin-bottom:17px}
+.brief-heading h3{font-size:clamp(25px,3vw,34px);line-height:1.12;letter-spacing:-1.3px;color:#172033;margin:0 0 9px}
+.brief-heading p{font-size:11px;line-height:1.7;color:#69756b;margin:0}
+.brief-section{padding:25px 32px 27px;border-bottom:1px solid #dce1d8}
+.brief-section-title{display:flex;align-items:flex-start;gap:14px;margin-bottom:21px}
+.brief-section-title>span{display:grid;place-items:center;flex:0 0 29px;height:29px;border:1px solid #aeb9a7;border-radius:50%;font:9px Consolas,monospace;color:#60764f}
+.brief-section-title b{display:block;font-size:13px;color:#1b2635;margin:1px 0 5px}
+.brief-section-title small{display:block;font-size:10px;font-weight:400;color:#7a857b}
+.brief-fields{display:grid;grid-template-columns:1fr;gap:16px}
+.brief-fields.two-col{grid-template-columns:1fr 1fr}
+.brief-form label{display:flex;flex-direction:column;gap:8px;font-size:10px;font-weight:700;color:#46534a;min-width:0}
+.brief-form label em{display:inline;color:#79965d;font-style:normal}
+.brief-form .field-optional{display:inline-block;margin-left:6px;font:8px Consolas,monospace;letter-spacing:.7px;color:#899487}
+.brief-form input:not([type=file]),.brief-form select,.brief-form textarea{width:100%;min-width:0;border:1px solid #d5ddd2;background:#fff;border-radius:4px;padding:13px 12px;font-size:11px;color:#172033;outline:none;transition:border-color .25s ease,box-shadow .25s ease,background .25s ease}
+.brief-form input:not([type=file]):hover,.brief-form select:hover,.brief-form textarea:hover{border-color:#aab8a1}
+.brief-form input:not([type=file]):focus,.brief-form select:focus,.brief-form textarea:focus{border-color:#7e9c69;box-shadow:0 0 0 3px #c8ff4d35;background:#fff}
+.brief-form input::placeholder,.brief-form textarea::placeholder{color:#a1aaa0}
+.brief-form textarea{resize:vertical;min-height:125px;line-height:1.7}
+.brief-form .upload-field input[type=file]{width:100%;padding:13px;border:1px dashed #b7c2b1;background:#edf1e9;border-radius:4px;font-size:10px;color:#59675b}
+.brief-form .upload-field input[type=file]::file-selector-button{border:0;border-radius:3px;background:#dce6d5;color:#34432f;padding:9px 12px;margin-right:12px;font-size:10px;font-weight:700;cursor:pointer}
+.upload-hint{font-size:9px!important;font-weight:400!important;color:#899487!important}
+.brief-submit{padding:25px 32px 27px;background:#edf1e9}
+.brief-submit .submit{width:100%;margin:0;justify-content:center;gap:18px;padding:17px 20px}
+.brief-submit .submit:hover{box-shadow:0 10px 24px #8da86a35}
+.brief-submit #form-note{font-size:9px;line-height:1.6;color:#788477;text-align:center;margin:13px 0 0}
+@media(max-width:650px){.brief-heading{padding:25px 20px 22px}.brief-section{padding:22px 20px 24px}.brief-fields.two-col{grid-template-columns:1fr}.brief-section-title{gap:11px;margin-bottom:17px}.brief-submit{padding:21px 20px 23px}.brief-heading h3{font-size:27px}}
+@media(prefers-reduced-motion:reduce){.brief-form *{transition:none!important}}
