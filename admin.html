@@ -81,7 +81,7 @@ async function loadDailyReport(){
   let fileCount=0;
   if(ids.length){const {count,error:fileError}=await sb.from("inquiry_attachments").select("id",{count:"exact",head:true}).in("inquiry_id",ids);if(fileError){errorBox.textContent="Report loaded, but file count is unavailable: "+fileError.message;errorBox.classList.remove("hidden");}else fileCount=count||0;}
   const count=status=>items.filter(x=>x.status===status).length;
-  dailyReportSnapshot={date:start.toISOString().slice(0,10),label,total:items.length,new:count("new"),in_progress:count("in_progress"),waiting:count("waiting"),completed:count("completed"),rejected:count("rejected"),files:fileCount};
+  dailyReportSnapshot={date:[start.getFullYear(),String(start.getMonth()+1).padStart(2,"0"),String(start.getDate()).padStart(2,"0")].join("-"),label,total:items.length,new:count("new"),in_progress:count("in_progress"),waiting:count("waiting"),completed:count("completed"),rejected:count("rejected"),files:fileCount};
   $("report-total").textContent=dailyReportSnapshot.total;
   $("report-new").textContent=dailyReportSnapshot.new;
   $("report-progress").textContent=dailyReportSnapshot.in_progress;
@@ -95,7 +95,7 @@ $("download-report").addEventListener("click",()=>{
   const r=dailyReportSnapshot;
   const lines=[["KUZNETS Studio — Daily Report"],["Date",r.date],["Received today",r.total],["New",r.new],["In progress",r.in_progress],["Waiting",r.waiting],["Completed",r.completed],["Rejected",r.rejected],["Files received / sent",r.files],["Revenue","Not tracked"],["Expenses","Not tracked"],["Profit","Not tracked"]];
   const csv=lines.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
-  const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+  const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="kuznets-daily-report-"+r.date+".csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 });
 async function loadInquiries(){
