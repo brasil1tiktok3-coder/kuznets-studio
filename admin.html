@@ -96,7 +96,7 @@ async function loadInquiries(){
   root.querySelectorAll(".copy-file-link").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(b.dataset.url);b.textContent="Link copied";setTimeout(()=>b.textContent="Copy secure link",1600);}catch{prompt("Copy secure file link (valid for 7 days):",b.dataset.url);}}));
   root.querySelectorAll(".email-file-link").forEach(b=>b.addEventListener("click",()=>{
     const subject="Your file from KUZNETS Studio";
-    const body="Hello,\\n\\nHere is the file we prepared for your project ("+b.dataset.filename+"):\\n"+b.dataset.url+"\\n\\nThis secure download link expires in 7 days.\\n\\nBest regards,\\nKUZNETS Studio";
+    const body="Hello,\n\nHere is the file we prepared for your project ("+b.dataset.filename+"):\n"+b.dataset.url+"\n\nThis secure download link expires in 7 days.\n\nBest regards,\nKUZNETS Studio";
     window.location.href="mailto:"+encodeURIComponent(b.dataset.email)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
   }));
   root.querySelectorAll(".staff-upload").forEach(input=>input.addEventListener("change",async()=>{
