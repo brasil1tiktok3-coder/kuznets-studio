@@ -29,6 +29,7 @@
     <div class="stat"><span>In progress</span><strong id="count-progress">0</strong></div>
     <div class="stat"><span>Completed</span><strong id="count-done">0</strong></div>
   </div>
+  <section class="panel daily-report" style="margin:0 0 16px"><div class="section-title"><div><div class="eyebrow">DAILY OPERATIONS</div><h2>Daily report</h2><p class="hint" id="report-date">Today · local time</p></div><button class="btn primary" id="download-report" type="button">Download CSV</button></div><div class="stats" style="margin:14px 0 0"><div class="stat"><span>Received today</span><strong id="report-total">—</strong></div><div class="stat"><span>New</span><strong id="report-new">—</strong></div><div class="stat"><span>In progress</span><strong id="report-progress">—</strong></div><div class="stat"><span>Waiting</span><strong id="report-waiting">—</strong></div><div class="stat"><span>Completed</span><strong id="report-completed">—</strong></div><div class="stat"><span>Rejected</span><strong id="report-rejected">—</strong></div><div class="stat"><span>Files received / sent</span><strong id="report-files">—</strong></div></div><p class="hint" style="margin:14px 0 0">Daily figures use the browser's local calendar day. Revenue, expenses and profit are not included because financial transactions are not yet tracked in this workspace.</p><div id="report-error" class="notice error hidden"></div></section>
   <div class="layout">
     <section class="panel"><div class="section-title"><h2>Project enquiries</h2><button class="btn" id="refresh">Refresh</button></div><div id="inquiries" class="table-wrap"><div class="empty">Loading enquiries…</div></div></section>
     <aside class="panel stack"><section><div class="section-title"><h2>Team</h2></div><div id="team"><div class="empty">Loading team…</div></div></section>
@@ -67,7 +68,36 @@ async function enter(session){
   $("invite-section").classList.toggle("hidden",data.role!=="owner");
   await loadAll();
 }
-async function loadAll(){await Promise.all([loadInquiries(),loadTeam()]);}
+async function loadAll(){await Promise.all([loadInquiries(),loadTeam(),loadDailyReport()]);}
+function localDayBounds(){const now=new Date();const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());const end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);return {start,end,label:start.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})};}
+let dailyReportSnapshot=null;
+async function loadDailyReport(){
+  const errorBox=$("report-error");errorBox.classList.add("hidden");
+  const {start,end,label}=localDayBounds();
+  $("report-date").textContent=label+" · browser local time";
+  const {data:rows,error}=await sb.from("inquiries").select("id,status,created_at").gte("created_at",start.toISOString()).lt("created_at",end.toISOString()).order("created_at",{ascending:true});
+  if(error){errorBox.textContent="Could not load today's report: "+error.message;errorBox.classList.remove("hidden");return;}
+  const items=rows||[],ids=items.map(x=>x.id);
+  let fileCount=0;
+  if(ids.length){const {count,error:fileError}=await sb.from("inquiry_attachments").select("id",{count:"exact",head:true}).in("inquiry_id",ids);if(fileError){errorBox.textContent="Report loaded, but file count is unavailable: "+fileError.message;errorBox.classList.remove("hidden");}else fileCount=count||0;}
+  const count=status=>items.filter(x=>x.status===status).length;
+  dailyReportSnapshot={date:start.toISOString().slice(0,10),label,total:items.length,new:count("new"),in_progress:count("in_progress"),waiting:count("waiting"),completed:count("completed"),rejected:count("rejected"),files:fileCount};
+  $("report-total").textContent=dailyReportSnapshot.total;
+  $("report-new").textContent=dailyReportSnapshot.new;
+  $("report-progress").textContent=dailyReportSnapshot.in_progress;
+  $("report-waiting").textContent=dailyReportSnapshot.waiting;
+  $("report-completed").textContent=dailyReportSnapshot.completed;
+  $("report-rejected").textContent=dailyReportSnapshot.rejected;
+  $("report-files").textContent=dailyReportSnapshot.files;
+}
+$("download-report").addEventListener("click",()=>{
+  if(!dailyReportSnapshot){alert("The daily report is not ready yet. Refresh the dashboard and try again.");return;}
+  const r=dailyReportSnapshot;
+  const lines=[["KUZNETS Studio — Daily Report"],["Date",r.date],["Received today",r.total],["New",r.new],["In progress",r.in_progress],["Waiting",r.waiting],["Completed",r.completed],["Rejected",r.rejected],["Files received / sent",r.files],["Revenue","Not tracked"],["Expenses","Not tracked"],["Profit","Not tracked"]];
+  const csv=lines.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="kuznets-daily-report-"+r.date+".csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+});
 async function loadInquiries(){
   const root=$("inquiries");root.innerHTML='<div class="empty">Loading…</div>';
   const {data,error}=await sb.from("inquiries").select("*").order("created_at",{ascending:false}).limit(150);
