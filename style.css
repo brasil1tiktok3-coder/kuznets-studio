@@ -168,3 +168,10 @@ html{scroll-behavior:smooth}
 @media(max-width:900px){.contact-grid{gap:5%}.brief-heading,.brief-section,.brief-submit{padding-left:25px!important;padding-right:25px!important}}
 @media(max-width:650px){.contact-grid{gap:32px}.brief-heading{padding:27px 21px 24px!important}.brief-section{padding:23px 21px 25px!important}.brief-fields.two-col{grid-template-columns:1fr!important}.brief-submit{padding:22px 21px 24px!important}.brief-heading h3{font-size:30px!important}}
 @media(prefers-reduced-motion:reduce){.brief-form *{transition:none!important}}
+
+
+/* Give the project brief more horizontal space on desktop */
+@media(min-width:901px){
+  .contact-grid{grid-template-columns:minmax(250px,.72fr) minmax(0,1.48fr)!important;gap:6%!important}
+  .brief-form{width:100%;min-width:0}
+}
