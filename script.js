@@ -98,3 +98,59 @@ if (motionTargets.length && !window.matchMedia("(prefers-reduced-motion: reduce)
 
   motionTargets.forEach(element => motionObserver.observe(element));
 }
+
+
+// Multilingual website translation. Google Translate supplies the language catalogue.
+const languagePicker = document.querySelector("#site-language");
+const translateRoot = document.querySelector("#google-translate-root");
+const supportedLanguages = "af,sq,am,ar,hy,az,eu,be,bn,bs,bg,ca,ceb,zh-CN,zh-TW,co,hr,cs,da,nl,en,eo,et,fi,fr,fy,gl,ka,de,el,gu,ht,ha,haw,he,hi,hmn,hu,is,ig,id,ga,it,ja,jv,kn,kk,km,ko,ku,ky,lo,la,lv,lt,lb,mk,mg,ms,ml,mt,mi,mr,mn,my,ne,no,ny,or,ps,fa,pl,pt,pa,ro,ru,sm,gd,sr,st,sn,sd,si,sk,sl,so,es,su,sw,sv,tl,tg,ta,tt,te,th,tr,uk,ur,uz,vi,cy,xh,yi,yo,zu";
+function applySiteLanguage(code) {
+  const combo = document.querySelector(".goog-te-combo");
+  if (!combo) return false;
+  combo.value = code === "auto" ? "" : code;
+  combo.dispatchEvent(new Event("change"));
+  return true;
+}
+window.googleTranslateElementInit = () => {
+  if (!window.google?.translate?.TranslateElement || !translateRoot) return;
+  new google.translate.TranslateElement({
+    pageLanguage: "en",
+    includedLanguages: supportedLanguages,
+    autoDisplay: false
+  }, "google-translate-root");
+  const requested = localStorage.getItem("kuznets-language") || "auto";
+  if (languagePicker) languagePicker.value = requested;
+  if (requested !== "auto") {
+    const timer = setInterval(() => {
+      if (applySiteLanguage(requested)) clearInterval(timer);
+    }, 250);
+    setTimeout(() => clearInterval(timer), 10000);
+  }
+};
+if (languagePicker) {
+  languagePicker.addEventListener("change", () => {
+    const code = languagePicker.value;
+    localStorage.setItem("kuznets-language", code);
+    if (code === "auto") {
+      localStorage.removeItem("kuznets-language");
+      document.cookie = "googtrans=/en/en;path=/";
+      document.cookie = "googtrans=/en/en;path=/;domain=" + location.hostname;
+      location.reload();
+      return;
+    }
+    if (!applySiteLanguage(code)) {
+      const wait = setInterval(() => {
+        if (applySiteLanguage(code)) clearInterval(wait);
+      }, 250);
+      setTimeout(() => clearInterval(wait), 10000);
+    }
+  });
+  const saved = localStorage.getItem("kuznets-language");
+  if (saved && [...languagePicker.options].some(o => o.value === saved)) languagePicker.value = saved;
+}
+if (translateRoot) {
+  const googleScript = document.createElement("script");
+  googleScript.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+  googleScript.async = true;
+  document.head.appendChild(googleScript);
+}
