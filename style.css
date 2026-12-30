@@ -175,3 +175,13 @@ html{scroll-behavior:smooth}
   .contact-grid{grid-template-columns:minmax(250px,.72fr) minmax(0,1.48fr)!important;gap:6%!important}
   .brief-form{width:100%;min-width:0}
 }
+
+
+/* Near full-width enquiry layout on wide screens */
+@media(min-width:901px){
+  .contact-grid{grid-template-columns:minmax(210px,.48fr) minmax(0,1.92fr)!important;gap:3%!important}
+  .brief-form{width:100%;max-width:none!important}
+}
+@media(min-width:1200px){
+  .contact-grid{grid-template-columns:minmax(220px,.42fr) minmax(0,2.1fr)!important;gap:2.5%!important}
+}
