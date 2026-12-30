@@ -119,10 +119,13 @@ window.googleTranslateElementInit = () => {
     autoDisplay: false
   }, "google-translate-root");
   const requested = localStorage.getItem("kuznets-language") || "auto";
+  const browserCode = (navigator.languages?.[0] || navigator.language || "en").toLowerCase();
+  const normalizedBrowserCode = browserCode.startsWith("zh") ? (browserCode.includes("tw") || browserCode.includes("hk") ? "zh-TW" : "zh-CN") : browserCode.split("-")[0];
+  const targetCode = requested === "auto" ? normalizedBrowserCode : requested;
   if (languagePicker) languagePicker.value = requested;
-  if (requested !== "auto") {
+  if (targetCode && targetCode !== "en" && supportedLanguages.split(",").includes(targetCode)) {
     const timer = setInterval(() => {
-      if (applySiteLanguage(requested)) clearInterval(timer);
+      if (applySiteLanguage(targetCode)) clearInterval(timer);
     }, 250);
     setTimeout(() => clearInterval(timer), 10000);
   }
